@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kebun Bunga Bercahaya & Card Text</title>
+  <style>
+    *, *::after, *::before {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --dark-color: #03050a;
+      --glow-color: #61f3eb;
+      --flower-color: #3cc7be;
+      --stem-color: #1a6d65;
+      --grass-color-1: #0f4d45;
+      --grass-color-2: #1e8378;
+      --base-flower-size: 8vmin;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center; /* Posisi di tengah secara vertikal */
+      min-height: 100vh;
+      background-color: var(--dark-color);
+      overflow: hidden;
+      perspective: 1500px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* --- Kotak Teks Diam di Tengah (Responsif HP) --- */
+    .credits-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%); /* Menempatkan tepat di tengah layar */
+      width: 85%;
+      max-width: 450px; /* Ukuran pas untuk HP & Desktop */
+      text-align: center;
+      color: #ffffff;
+      padding: 30px 20px;
+      border-radius: 20px;
+      z-index: 300;
+      pointer-events: none;
+
+      /* Latar Gelap Transparan + Glassmorphism */
+      background: rgba(3, 5, 10, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(97, 243, 235, 0.4);
+
+      /* Shadow Box Glowing Tegas */
+      box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.85),
+        0 0 25px rgba(97, 243, 235, 0.3),
+        inset 0 0 15px rgba(97, 243, 235, 0.15);
+    }
+
+    .credits-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--glow-color);
+      text-shadow: 0 0 12px var(--glow-color), 0 0 25px var(--glow-color);
+      letter-spacing: 3px;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+    }
+
+    .credits-subtitle {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+      margin-bottom: 15px;
+    }
+
+    .credits-body {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #d1f7f5;
+      text-shadow: 0 0 6px var(--glow-color);
+      margin-bottom: 20px;
+    }
+
+    .credits-footer {
+      font-size: 1.6rem;
+      margin-top: 10px;
+      text-shadow: 0 0 10px var(--glow-color);
+    }
+
+    /* Media query penyesuaian untuk layar HP kecil */
+    @media (max-width: 480px) {
+      .credits-container {
+        width: 90%;
+        padding: 25px 15px;
+      }
+      .credits-title {
+        font-size: 1.5rem;
+      }
+      .credits-subtitle {
+        font-size: 1.1rem;
+      }
+      .credits-body {
+        font-size: 0.85rem;
+      }
+    }
+
+    /* --- Latar Belakang & Animasi --- */
+    .night {
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      filter: blur(0.1vmin);
+      background-image: 
+        radial-gradient(ellipse at top, rgba(16, 33, 52, 0.6), transparent),
+        radial-gradient(ellipse at bottom, var(--dark-color) 70%, rgba(13, 27, 42, 0.4));
+      z-index: 0;
+    }
+
+    .flower-field {
+      position: absolute;
+      bottom: -5vmin;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 1;
+    }
+
+    /* --- Rumput --- */
+    .grass-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 40vmin;
+      pointer-events: none;
+    }
+
+    .grass {
+      position: absolute;
+      bottom: -2vmin;
+      width: 3vmin;
+      height: 30vmin;
+      background-image: linear-gradient(to top, transparent 5%, var(--grass-color-1), var(--grass-color-2));
+      clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+      transform-origin: bottom center;
+    }
+
+    /* --- Bunga --- */
+    .flower {
+      position: absolute;
+      bottom: 0;
+      transform-origin: bottom center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .flower__line {
+      height: 70vmin;
+      width: 1.2vmin;
+      background-image: linear-gradient(to top, transparent 10%, #0c3d38, var(--stem-color));
+      border-radius: 4px;
+      box-shadow: inset 0 0 1px rgba(0,0,0,0.4);
+      order: 2;
+    }
+
+    .flower__leafs {
+      position: relative;
+      width: var(--base-flower-size);
+      height: var(--base-flower-size);
+      order: 1;
+      transform: translateY(3vmin);
+      animation: blooming-flower 1.5s backwards;
+    }
+
+    .flower__leafs::after {
+      content: "";
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: 80%; height: 80%;
+      background-color: var(--glow-color);
+      filter: blur(1.5vmin);
+      border-radius: 50%;
+      opacity: 0.7;
+      z-index: -1;
+    }
+
+    .flower__leaf {
+      position: absolute;
+      bottom: 10%;
+      left: 50%;
+      width: 70%;
+      height: 100%;
+      border-radius: 51% 49% 47% 53% / 44% 45% 55% 56%;
+      background-color: var(--flower-color);
+      background-image: linear-gradient(to top, #1c645e, var(--glow-color));
+      transform-origin: bottom center;
+      opacity: 0.9;
+      box-shadow: inset 0 0 1vmin rgba(255, 255, 255, 0.4);
+    }
+
+    .flower__leaf--1 { transform: translate(-100%, 0) rotate(-25deg); }
+    .flower__leaf--2 { transform: translate(-50%, 0) rotate(0deg); }
+    .flower__leaf--3 { transform: translate(0%, 0) rotate(25deg); }
+    .flower__leaf--4 { transform: translate(-120%, 15%) rotate(-45deg); opacity: 0.8;}
+    .flower__leaf--5 { transform: translate(20%, 15%) rotate(45deg); opacity: 0.8;}
+
+    .flower__white-circle {
+      position: absolute;
+      left: 50%; top: 35%;
+      transform: translate(-50%, -50%);
+      width: 60%; height: 35%;
+      border-radius: 50%;
+      background-color: #fff;
+      z-index: 2;
+    }
+
+    .flower__white-circle::after {
+      content: "";
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: 50%; height: 50%;
+      border-radius: 50%;
+      background-color: #27948c;
+    }
+
+    /* --- Tumbuhan 6 Daun --- */
+    .leaf-plant {
+      position: absolute;
+      bottom: 0;
+      transform-origin: bottom center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .leaf-plant__stem {
+      position: relative;
+      width: 1vmin;
+      height: 45vmin;
+      background-image: linear-gradient(to top, transparent 10%, #0c3d38, var(--stem-color));
+      border-radius: 4px;
+    }
+
+    .leaf-plant__leaf {
+      position: absolute;
+      width: 4vmin;
+      height: 8vmin;
+      background-image: linear-gradient(to top, #155d57, var(--glow-color));
+      border-radius: 100% 0% 100% 0% / 100% 0% 100% 0%;
+      box-shadow: 0 0 1vmin rgba(97, 243, 235, 0.3);
+      opacity: 0.85;
+    }
+
+    .leaf-plant__leaf--left-1 { left: -3.8vmin; top: 20%; transform: rotate(-35deg) scaleX(-1); }
+    .leaf-plant__leaf--right-1 { right: -3.8vmin; top: 25%; transform: rotate(35deg); }
+    .leaf-plant__leaf--left-2 { left: -3.8vmin; top: 45%; transform: rotate(-35deg) scaleX(-1); }
+    .leaf-plant__leaf--right-2 { right: -3.8vmin; top: 50%; transform: rotate(35deg); }
+    .leaf-plant__leaf--left-3 { left: -3.8vmin; top: 70%; transform: rotate(-35deg) scaleX(-1); }
+    .leaf-plant__leaf--right-3 { right: -3.8vmin; top: 75%; transform: rotate(35deg); }
+
+    /* Animasi Sparkles & Sway */
+    @keyframes blooming-flower {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(var(--sway-angle-min)); }
+      50% { transform: rotate(var(--sway-angle-max)); }
+    }
+
+    .sparkles {
+      position: absolute;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .sparkle {
+      position: absolute;
+      background-color: #a8fffb;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #7df9ff, 0 0 15px #7df9ff;
+      animation: float-sparkle infinite ease-in-out;
+    }
+
+    @keyframes float-sparkle {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.1; }
+      50% { transform: translateY(-60px) scale(1.5); opacity: 0.9; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Card Text / Shadow Box Diam di Tengah -->
+  <div class="credits-container">
+    <div class="credits-title">HAPPY BIRTHDAY</div>
+    <div class="credits-subtitle">BRIANT</div>
+    <div class="credits-body">
+      <p>Semoga panjang umur dan sehat selalu.</p>
+      <p>Semoga setiap langkahmu dipermudah,</p>
+      <p>impianmu tercapai, dan hari-harimu selalu</p>
+      <p>dipenuhi kebahagiaan serta keberkahan.</p>
+    </div>
+    <div class="credits-subtitle">SPECIAL DAY FOR A SPECIAL PERSON</div>
+    <div class="credits-footer">🎉 🎂 ✨ 🥳</div>
+  </div>
+
+  <div class="night"></div>
+  <div class="sparkles" id="sparkles"></div>
+  
+  <div class="flower-field">
+    <div class="grass-container" id="grass-container-back" style="z-index: 5;"></div>
+    <div class="grass-container" id="grass-container-front" style="z-index: 150;"></div>
+    <div id="flower-field" style="width:100%; height:100%; position:absolute;"></div>
+  </div>
+
+  <script>
+    const field = document.getElementById('flower-field');
+    const grassBack = document.getElementById('grass-container-back');
+    const grassFront = document.getElementById('grass-container-front');
+    const sparklesContainer = document.getElementById('sparkles');
+
+    const jumlahBunga = 50;
+    const jumlahTanamanDaun = 25;
+    const jumlahRumput = 100;
+    const jumlahSparkles = 40;
+
+    function createFlowerHTML() {
+      return `
+        <div class="flower__leafs">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__leaf flower__leaf--5"></div>
+          <div class="flower__white-circle"></div>
+        </div>
+        <div class="flower__line"></div>
+      `;
+    }
+
+    function createLeafPlantHTML() {
+      return `
+        <div class="leaf-plant__stem">
+          <div class="leaf-plant__leaf leaf-plant__leaf--left-1"></div>
+          <div class="leaf-plant__leaf leaf-plant__leaf--right-1"></div>
+          <div class="leaf-plant__leaf leaf-plant__leaf--left-2"></div>
+          <div class="leaf-plant__leaf leaf-plant__leaf--right-2"></div>
+          <div class="leaf-plant__leaf leaf-plant__leaf--left-3"></div>
+          <div class="leaf-plant__leaf leaf-plant__leaf--right-3"></div>
+        </div>
+      `;
+    }
+
+    // 1. Bunga Utama
+    for (let i = 0; i < jumlahBunga; i++) {
+      const flowerDiv = document.createElement('div');
+      flowerDiv.classList.add('flower');
+      flowerDiv.innerHTML = createFlowerHTML();
+
+      const posX = Math.random() * 110 - 5;
+      flowerDiv.style.left = `${posX}%`;
+
+      const stemHeight = 35 + Math.random() * 50;
+      const stem = flowerDiv.querySelector('.flower__line');
+      stem.style.height = `${stemHeight}vmin`;
+
+      const sizeScale = 0.6 + Math.random() * 0.6;
+      flowerDiv.style.setProperty('--base-flower-size', `${8 * sizeScale}vmin`);
+      flowerDiv.style.zIndex = Math.floor(100 - stemHeight);
+
+      const swayMin = -2 - Math.random() * 3;
+      const swayMax = 2 + Math.random() * 3;
+      const swayDuration = 3 + Math.random() * 3;
+
+      flowerDiv.style.setProperty('--sway-angle-min', `${swayMin}deg`);
+      flowerDiv.style.setProperty('--sway-angle-max', `${swayMax}deg`);
+      flowerDiv.style.animation = `sway ${swayDuration}s ${Math.random() * -5}s infinite alternate ease-in-out`;
+      
+      field.appendChild(flowerDiv);
+    }
+
+    // 2. Tanaman 6 Daun
+    for (let i = 0; i < jumlahTanamanDaun; i++) {
+      const plantDiv = document.createElement('div');
+      plantDiv.classList.add('leaf-plant');
+      plantDiv.innerHTML = createLeafPlantHTML();
+
+      const posX = Math.random() * 105 - 2;
+      plantDiv.style.left = `${posX}%`;
+
+      const stemHeight = 30 + Math.random() * 30;
+      const stem = plantDiv.querySelector('.leaf-plant__stem');
+      stem.style.height = `${stemHeight}vmin`;
+
+      plantDiv.style.zIndex = Math.floor(100 - stemHeight);
+
+      const swayMin = -3 - Math.random() * 3;
+      const swayMax = 3 + Math.random() * 3;
+      const swayDuration = 2.5 + Math.random() * 2.5;
+
+      plantDiv.style.setProperty('--sway-angle-min', `${swayMin}deg`);
+      plantDiv.style.setProperty('--sway-angle-max', `${swayMax}deg`);
+      plantDiv.style.animation = `sway ${swayDuration}s ${Math.random() * -5}s infinite alternate ease-in-out`;
+
+      field.appendChild(plantDiv);
+    }
+
+    // 3. Rumput
+    for (let i = 0; i < jumlahRumput; i++) {
+      const grass = document.createElement('div');
+      grass.classList.add('grass');
+
+      const posX = Math.random() * 105 - 2;
+      const height = 15 + Math.random() * 25;
+      const width = 1 + Math.random() * 2.5;
+
+      grass.style.left = `${posX}%`;
+      grass.style.height = `${height}vmin`;
+      grass.style.width = `${width}vmin`;
+
+      const swayDuration = 2 + Math.random() * 3;
+      const swayAngle = 3 + Math.random() * 6;
+      grass.style.setProperty('--sway-angle-min', `${-swayAngle}deg`);
+      grass.style.setProperty('--sway-angle-max', `${swayAngle}deg`);
+      grass.style.animation = `sway ${swayDuration}s ${Math.random() * -5}s infinite alternate ease-in-out`;
+
+      if (Math.random() > 0.4) {
+        grassFront.appendChild(grass);
+      } else {
+        grassBack.appendChild(grass);
+      }
+    }
+
+    // 4. Sparkles
+    for (let i = 0; i < jumlahSparkles; i++) {
+      const sparkle = document.createElement('div');
+      sparkle.classList.add('sparkle');
+      
+      const size = 3 + Math.random() * 4;
+      sparkle.style.width = `${size}px`;
+      sparkle.style.height = `${size}px`;
+      sparkle.style.left = `${Math.random() * 100}%`;
+      sparkle.style.top = `${Math.random() * 90}%`;
+      sparkle.style.animationDuration = `${4 + Math.random() * 5}s`;
+      sparkle.style.animationDelay = `${Math.random() * -10}s`;
+
+      sparklesContainer.appendChild(sparkle);
+    }
+  </script>
+</body>
+</html>
